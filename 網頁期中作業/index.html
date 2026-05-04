@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html class="light" lang="zh-TW" style="scroll-behavior: smooth;">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>螺旋風小廚</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- 引入 Noto Serif TC (思源宋體) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <style>
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            /* 全面使用思源宋體 (Noto Serif TC) */
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 提升背景滾動效能：使用獨立的固定層取代 body background-attachment */
+        .bg-fixed-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -999;
+            pointer-events: none;
+            background-color: #991b1b;
+            background-image: linear-gradient(135deg, rgba(220, 38, 38, 0.8) 0%, rgba(69, 10, 10, 0.95) 100%), url('../../雲紋.jpg');
+            background-blend-mode: multiply;
+            background-repeat: repeat;
+            background-size: 100% 100%, 350px;
+            will-change: transform;
+        }
+
+
+
+        /* 滑鼠點擊特效 (紅色漸變消逝) */
+        .ripple-effect {
+            position: fixed;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.9) 0%, rgba(239, 68, 68, 0) 70%);
+            transform: translate(-50%, -50%) scale(1);
+            animation: rippleAnim 0.8s ease-out forwards;
+            pointer-events: none;
+            z-index: 99999;
+        }
+
+        @keyframes rippleAnim {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(15);
+                opacity: 0;
+            }
+        }
+
+        /* 左右兩側掉落動態特效 */
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .falling-item {
+            position: fixed;
+            top: -50px;
+            z-index: 40;
+            pointer-events: none;
+            font-size: 2.5rem;
+            animation: fall linear infinite;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.8));
+            will-change: transform;
+        }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface": "#fcf9f8",
+                        "surface-container-low": "#f6f3f2"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="text-stone-900 antialiased pt-20 text-lg">
+    <div class="bg-fixed-layer"></div>
+    <!-- TopNavBar -->
+    <nav
+        class="fixed top-0 w-full z-50 bg-white/95 backdrop-blur-md border-b-2 border-yellow-500/50 shadow-sm flex justify-between items-center h-20 px-6 md:px-12 max-w-7xl mx-auto">
+        <div class="text-4xl font-black text-red-800 tracking-wider drop-shadow-sm" data-zh="螺旋風小廚"
+            data-en="Spiral Wind Kitchen">
+            螺旋風小廚
+        </div>
+        <div class="hidden md:flex space-x-8 items-center">
+            <a class="text-red-800 font-bold border-b-2 border-yellow-500 pb-1 text-2xl" href="#" data-zh="首頁"
+                data-en="Home">首頁</a>
+            <a class="text-stone-600 hover:text-red-700 transition-colors text-2xl font-bold" href="#" data-zh="關於我們"
+                data-en="About Us">關於我們</a>
+            <a class="text-stone-600 hover:text-red-700 transition-colors text-2xl font-bold" href="#menu"
+                data-zh="美味菜單" data-en="Menu">美味菜單</a>
+            <a class="text-stone-600 hover:text-red-700 transition-colors text-2xl font-bold" href="#footer"
+                data-zh="聯絡我們" data-en="Contact">聯絡我們</a>
+        </div>
+        <div class="flex items-center space-x-6">
+            <button id="lang-toggle"
+                class="text-stone-500 hover:text-yellow-600 font-bold transition-colors text-xl border border-stone-300 hover:border-yellow-500 rounded-full px-4 py-1">EN</button>
+            <a href="https://maps.app.goo.gl/HiLNv1xCSGKs3ENj8" target="_blank"
+                class="bg-gradient-to-r from-red-700 to-red-900 text-yellow-50 px-8 py-2.5 rounded-full font-bold uppercase tracking-wide hover:-translate-y-1 hover:shadow-[0_0_15px_rgba(234,179,8,0.5)] shadow-[0_0_10px_rgba(185,28,28,0.4)] transition-all duration-300 border border-yellow-500 text-2xl whitespace-nowrap"
+                data-zh="立即訂位" data-en="Book Now">
+                立即訂位
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative w-full min-h-[85vh] flex items-center justify-center bg-black overflow-hidden">
+        <!-- Hero Background with Gradient Effect -->
+        <div class="absolute inset-0 w-full h-full z-0">
+            <img alt="Hero Background" class="absolute inset-0 w-full h-full object-cover" src="IMG_0371.PNG" />
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-red-950/60 to-black/90 z-0"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-red-900/50 to-transparent z-0 mix-blend-multiply"></div>
+        <div class="relative z-10 text-center px-6 max-w-5xl mx-auto mt-20">
+            <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-black text-yellow-500 drop-shadow-[0_4px_8px_rgba(0,0,0,0.9)] mb-8 tracking-widest leading-tight whitespace-nowrap"
+                data-zh="尋找舌尖上的喜慶風味" data-en="Discover the Festive Flavors">
+                尋找舌尖上的喜慶風味
+            </h1>
+            <p class="text-3xl md:text-4xl text-gray-100 mb-12 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] font-bold tracking-wide"
+                data-zh="傳承經典，融合現代，為您呈現最道地的東方盛宴。"
+                data-en="Inheriting classics, blending modern, presenting the most authentic Oriental feast.">
+                傳承經典，融合現代，為您呈現最道地的東方盛宴。
+            </p>
+            <a href="https://maps.app.goo.gl/HiLNv1xCSGKs3ENj8" target="_blank"
+                class="inline-block bg-gradient-to-b from-red-600 to-red-800 text-white px-12 py-5 rounded-full text-3xl font-black tracking-widest hover:brightness-110 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(220,38,38,0.9)] transition-all duration-300 shadow-[0_0_20px_rgba(220,38,38,0.6)] border-2 border-red-500/50 whitespace-nowrap"
+                data-zh="立即訂位" data-en="Book Now">
+                立即訂位
+            </a>
+        </div>
+    </header>
+
+    <!-- Content Area: Wufeng Local Ingredients -->
+    <section class="py-24 relative border-t border-red-900/10">
+        <div class="absolute inset-0 bg-white/95 backdrop-blur-md -z-10"></div>
+        <div class="max-w-7xl mx-auto px-6 md:px-12 text-center">
+            <h2 class="text-5xl font-bold text-red-900 mb-8 tracking-wider" data-zh="在地嚴選，品質保證"
+                data-en="Locally Sourced, Quality Assured">在地嚴選，品質保證</h2>
+            <p class="text-2xl text-stone-800 max-w-4xl mx-auto leading-loose font-semibold"
+                data-zh="我們深耕台中霧峰（413臺中市霧峰區民權街4號），堅持使用當地新鮮食材，結合傳統工法與現代創意，為每一位顧客帶來最新鮮、最道地的味覺體驗。每一口都是對土地的敬意與對美食的熱愛。"
+                data-en="Rooted in Wufeng, Taichung (No. 4, Minquan St.), we insist on using local fresh ingredients. Combining traditional methods with modern creativity, we bring the freshest and most authentic taste to every customer. Every bite pays homage to the land and our love for culinary arts.">
+                我們深耕台中霧峰（413臺中市霧峰區民權街4號），堅持使用當地新鮮食材，結合傳統工法與現代創意，為每一位顧客帶來最新鮮、最道地的味覺體驗。每一口都是對土地的敬意與對美食的熱愛。
+            </p>
+        </div>
+    </section>
+
+    <!-- Signature Dishes Section -->
+    <section class="py-24 relative border-t border-red-900/10">
+        <div class="absolute inset-0 bg-stone-50/95 backdrop-blur-md -z-10"></div>
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="text-center mb-16">
+                <span
+                    class="inline-block bg-gradient-to-r from-red-800 to-red-900 text-yellow-400 border border-yellow-500 px-5 py-2 font-bold text-xl tracking-widest mb-6 shadow-[0_4px_10px_rgba(234,179,8,0.2)]"
+                    data-zh="招牌推薦" data-en="Signature Dishes">招牌推薦</span>
+                <h2 class="text-5xl font-bold text-stone-900 tracking-wider" data-zh="經典東方盛宴"
+                    data-en="Classic Oriental Feast">經典東方盛宴</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <!-- Dish 1 -->
+                <div
+                    class="bg-white/95 backdrop-blur-sm border border-red-900/10 rounded-xl overflow-hidden group hover:-translate-y-2 hover:shadow-[0_15px_30px_rgba(153,27,27,0.15)] transition-all duration-500 relative">
+                    <div
+                        class="absolute top-0 right-0 w-10 h-10 border-t-4 border-r-4 border-yellow-500 m-3 z-10 opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 w-10 h-10 border-b-4 border-l-4 border-yellow-500 m-3 z-10 opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <img alt="正宗螺獅粉"
+                        class="w-full h-72 object-cover group-hover:scale-110 transition-transform duration-700"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGiR4bUg6T1Ueqro9B48h5GOEpbTODM5ObVSmLfvxlOBCvqo0UNx2yuRUQM5VF6cYaL5yjVktvrX95TDll7qBu4tis64ftRfkXd4gv-EMNmi_G49m2VLV_7mtTl2iH_OQxIKA1ZoAco1p148N1Q7yrkX17XhGDimOmICoegIjUCwb7dlSjGGQRil48HZx_SFUHIVGsBtffOo9IIUF8K_4KWDPbMO7KvSkcTweyS6YtW0CRWJpa7Krewemzs8CVQzj0tteopl8UKs4" />
+                    <div class="p-8 relative z-20">
+                        <h3 class="text-3xl font-bold text-red-900 mb-3" data-zh="正宗螺獅粉" data-en="Authentic Luosifen">
+                            正宗螺獅粉</h3>
+                        <p class="text-stone-700 text-xl leading-relaxed font-semibold" data-zh="酸辣鮮香，回味無窮的經典廣西風味。"
+                            data-en="Spicy, sour, and savory, an unforgettable classic Guangxi flavor.">
+                            酸辣鮮香，回味無窮的經典廣西風味。</p>
+                    </div>
+                </div>
+                <!-- Dish 2 -->
+                <div
+                    class="bg-white/95 backdrop-blur-sm border border-red-900/10 rounded-xl overflow-hidden group hover:-translate-y-2 hover:shadow-[0_15px_30px_rgba(153,27,27,0.15)] transition-all duration-500 relative">
+                    <div
+                        class="absolute top-0 right-0 w-10 h-10 border-t-4 border-r-4 border-yellow-500 m-3 z-10 opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 w-10 h-10 border-b-4 border-l-4 border-yellow-500 m-3 z-10 opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <img alt="海南雞飯"
+                        class="w-full h-72 object-cover group-hover:scale-110 transition-transform duration-700"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDA2qaAryeIPPfZ7oBH5e0KL33FByFbXQr3sAM4H8Mpc8lDMeVqRYgEu0PU31s89XCwCUam-Mb7MqqHC_OuA3jlBkxqaWD_ax1dnzgW-kSjdJp6btpFu0hPtxz55IM_wB8uSPii4W8hsQNJAAnd6SXxAm-ftGxJXZ-DtNdWsIZCWAPdap-Kuj5IL4XibhJCcLv0abxxSx9eATWLtLVcTtbO39DzwPY9lDVeRuDWqqop07YhHFMGH2kAlnNK_4gHK65hNgcgqlB1h4s" />
+                    <div class="p-8 relative z-20">
+                        <h3 class="text-3xl font-bold text-red-900 mb-3" data-zh="海南雞飯"
+                            data-en="Hainanese Chicken Rice">海南雞飯</h3>
+                        <p class="text-stone-700 text-xl leading-relaxed font-semibold" data-zh="皮滑肉嫩，搭配獨門南洋雞油飯。"
+                            data-en="Smooth skin and tender meat, paired with our exclusive Nanyang chicken oil rice.">
+                            皮滑肉嫩，搭配獨門南洋雞油飯。</p>
+                    </div>
+                </div>
+                <!-- Dish 3 -->
+                <div
+                    class="bg-white/95 backdrop-blur-sm border border-red-900/10 rounded-xl overflow-hidden group hover:-translate-y-2 hover:shadow-[0_15px_30px_rgba(153,27,27,0.15)] transition-all duration-500 relative">
+                    <div
+                        class="absolute top-0 right-0 w-10 h-10 border-t-4 border-r-4 border-yellow-500 m-3 z-10 opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 w-10 h-10 border-b-4 border-l-4 border-yellow-500 m-3 z-10 opacity-70 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <img alt="特色冰品"
+                        class="w-full h-72 object-cover group-hover:scale-110 transition-transform duration-700"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPd-OtWoTtqmQAzHGt-XSvzTXVuQm_Jzk_aWk5-SvyHvck3nYtBpvlCh2MpV2T3GNB9vUhZkI3Ln8w1S4IpzfR3XCSG43L_fAC3JKHu2K0ieu-90bbTIjtLmMWUG_2ifQBKPK9RVNldL6obSd5gV7QnPMET7p_GyxfC2QQoG9fwK5CsE8PrQD-8E63q0cA7sJ5Nn_cJInN0Ok8MMF3IuSTSPelVwG4a40WwxV2OHHn9HYFL3u1VjbHQwiXPJiE1kTE0ywN0zR0pz4" />
+                    <div class="p-8 relative z-20">
+                        <h3 class="text-3xl font-bold text-red-900 mb-3" data-zh="特色冰品" data-en="Special Shaved Ice">
+                            特色冰品</h3>
+                        <p class="text-stone-700 text-xl leading-relaxed font-semibold" data-zh="飯後清爽解膩，完美結尾的極致甜品。"
+                            data-en="Refreshing and palate-cleansing, the ultimate dessert for a perfect ending.">
+                            飯後清爽解膩，完美結尾的極致甜品。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="py-24 relative border-t border-red-900/10">
+        <div class="absolute inset-0 bg-white/95 backdrop-blur-md -z-10"></div>
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span
+                    class="inline-block bg-gradient-to-r from-red-800 to-red-900 text-yellow-400 border border-yellow-500 px-5 py-2 font-bold text-xl tracking-widest mb-6 shadow-[0_4px_10px_rgba(234,179,8,0.2)]"
+                    data-zh="客戶反饋" data-en="Reviews">客戶反饋</span>
+                <h2 class="text-5xl font-bold text-stone-900 tracking-wider" data-zh="星級好評，美味認證"
+                    data-en="5-Star Reviews">星級好評，美味認證</h2>
+            </div>
+            <div id="reviews-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 px-4 py-8">
+                <!-- Review 1 -->
+                <div
+                    class="review-card bg-surface/90 p-6 rounded-xl shadow-xl border border-red-900/20 transition-all duration-700 transform origin-center">
+                    <div class="flex text-yellow-500 mb-4 text-3xl drop-shadow-sm">★★★★★</div>
+                    <p class="text-stone-800 font-bold text-xl leading-loose" data-zh="「這家螺絲粉真的太道地了！湯頭鮮美，酸筍夠味，絕對會再來！」"
+                        data-en="「The Luosifen is so authentic! The broth is delicious, definitely coming back!」">
+                        「這家螺絲粉真的太道地了！湯頭鮮美，酸筍夠味，絕對會再來！」</p>
+                </div>
+                <!-- Review 2 -->
+                <div
+                    class="review-card bg-surface/90 p-6 rounded-xl shadow-xl border border-red-900/20 transition-all duration-700 transform origin-center">
+                    <div class="flex text-yellow-500 mb-4 text-3xl drop-shadow-sm">★★★★★</div>
+                    <p class="text-stone-800 font-bold text-xl leading-loose" data-zh="「海南雞飯的雞肉超級軟嫩，醬汁根本是靈魂，強烈推薦！」"
+                        data-en="「The Hainanese chicken is super tender, the sauce is the soul, highly recommended!」">
+                        「海南雞飯的雞肉超級軟嫩，醬汁根本是靈魂，強烈推薦！」</p>
+                </div>
+                <!-- Review 3 -->
+                <div
+                    class="review-card bg-surface/90 p-6 rounded-xl shadow-xl border border-red-900/20 transition-all duration-700 transform origin-center">
+                    <div class="flex text-yellow-500 mb-4 text-3xl drop-shadow-sm">★★★★★</div>
+                    <p class="text-stone-800 font-bold text-xl leading-loose" data-zh="「餐後的冰品真是完美的結尾，不會太甜膩，非常清爽。」"
+                        data-en="「The dessert ice is a perfect ending, not too sweet, very refreshing.」">
+                        「餐後的冰品真是完美的結尾，不會太甜膩，非常清爽。」</p>
+                </div>
+                <!-- Review 4 -->
+                <div
+                    class="review-card bg-surface/90 p-6 rounded-xl shadow-xl border border-red-900/20 transition-all duration-700 transform origin-center">
+                    <div class="flex text-yellow-500 mb-4 text-3xl drop-shadow-sm">★★★★★</div>
+                    <p class="text-stone-800 font-bold text-xl leading-loose" data-zh="「環境氣氛好，服務親切，加上這麼好吃的餐點，五星好評當之無愧！」"
+                        data-en="「Great atmosphere, friendly service, and delicious food, deserves 5 stars!」">
+                        「環境氣氛好，服務親切，加上這麼好吃的餐點，五星好評當之無愧！」</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="py-24 relative border-t border-red-900/10">
+        <div class="absolute inset-0 bg-white/95 backdrop-blur-md -z-10"></div>
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span
+                    class="inline-block bg-gradient-to-r from-red-800 to-red-900 text-yellow-400 border border-yellow-500 px-5 py-2 font-bold text-xl tracking-widest mb-6 shadow-[0_4px_10px_rgba(234,179,8,0.2)]"
+                    data-zh="精選菜色" data-en="Selections">精選菜色</span>
+                <h2 class="text-5xl font-bold text-red-900 tracking-wider" data-zh="美味菜單" data-en="Our Menu">美味菜單</h2>
+            </div>
+            <img src="IMG_0361.PNG" alt="Menu"
+                class="w-full h-auto mx-auto shadow-2xl border-4 border-red-900/20 rounded-xl" />
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section class="py-24 relative border-t border-red-900/10">
+        <div class="absolute inset-0 bg-stone-50/95 backdrop-blur-md -z-10"></div>
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span
+                    class="inline-block bg-gradient-to-r from-red-800 to-red-900 text-yellow-400 border border-yellow-500 px-5 py-2 font-bold text-xl tracking-widest mb-6 shadow-[0_4px_10px_rgba(234,179,8,0.2)]"
+                    data-zh="餐點實拍" data-en="Gallery">餐點實拍</span>
+                <h2 class="text-5xl font-bold text-stone-900 tracking-wider" data-zh="視覺與味覺的雙重饗宴"
+                    data-en="A Feast for the Eyes and Palate">視覺與味覺的雙重饗宴</h2>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
+                <div class="overflow-hidden rounded-xl shadow-lg border border-red-900/10 group"><img src="IMG_0363.PNG"
+                        class="w-full h-64 md:h-80 object-cover group-hover:scale-110 transition-transform duration-700" />
+                </div>
+                <div class="overflow-hidden rounded-xl shadow-lg border border-red-900/10 group"><img src="IMG_0364.PNG"
+                        class="w-full h-64 md:h-80 object-cover group-hover:scale-110 transition-transform duration-700" />
+                </div>
+                <div class="overflow-hidden rounded-xl shadow-lg border border-red-900/10 group"><img src="IMG_0370.PNG"
+                        class="w-full h-64 md:h-80 object-cover group-hover:scale-110 transition-transform duration-700" />
+                </div>
+                <div class="overflow-hidden rounded-xl shadow-lg border border-red-900/10 group"><img src="IMG_0371.PNG"
+                        class="w-full h-64 md:h-80 object-cover group-hover:scale-110 transition-transform duration-700" />
+                </div>
+                <div class="overflow-hidden rounded-xl shadow-lg border border-red-900/10 group"><img src="IMG_0372.PNG"
+                        class="w-full h-64 md:h-80 object-cover group-hover:scale-110 transition-transform duration-700" />
+                </div>
+                <div class="overflow-hidden rounded-xl shadow-lg border border-red-900/10 group"><img src="IMG_0373.PNG"
+                        class="w-full h-64 md:h-80 object-cover group-hover:scale-110 transition-transform duration-700" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mid-page CTA -->
+    <section class="py-24 relative overflow-hidden border-y-4 border-yellow-500">
+        <!-- 背景圖片 -->
+        <div class="absolute inset-0 w-full h-full z-0">
+            <img src="雲.jpg" class="w-full h-full object-cover" alt="Cloud Background" />
+        </div>
+        <!-- 上下漸變遮罩 -->
+        <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-red-950/60 to-black/80 z-0"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-red-900/40 to-yellow-900/30 z-0 mix-blend-multiply"></div>
+        <div class="relative z-10 max-w-3xl mx-auto px-6 text-center text-white">
+            <div class="w-24 h-1 bg-yellow-500 mx-auto mb-8 shadow-[0_0_10px_rgba(234,179,8,0.8)]"></div>
+            <h2 class="text-5xl md:text-6xl font-black mb-8 text-yellow-500 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
+                data-zh="預約您的味覺饗宴" data-en="Reserve Your Culinary Feast">預約您的味覺饗宴</h2>
+            <p class="text-2xl mb-12 opacity-95 leading-loose font-bold drop-shadow-md"
+                data-zh="無論是家庭聚餐還是商務宴請，螺旋風小廚都是您的最佳選擇。立即訂位，享受尊榮服務。"
+                data-en="Whether it's a family gathering or a business banquet, Spiral Wind Kitchen is your best choice. Book now and enjoy premium service.">
+                無論是家庭聚餐還是商務宴請，螺旋風小廚都是您的最佳選擇。立即訂位，享受尊榮服務。</p>
+            <p class="text-3xl mb-12 font-bold tracking-widest text-yellow-400 drop-shadow-md"
+                data-zh="訂位專線: 04-2339-4622" data-en="Reservation Line: 04-2339-4622">訂位專線: 04-2339-4622</p>
+            <a href="https://maps.app.goo.gl/HiLNv1xCSGKs3ENj8" target="_blank"
+                class="inline-block bg-gradient-to-r from-yellow-600 to-yellow-500 border-2 border-yellow-400 text-red-950 px-10 py-4 rounded-full text-2xl font-black uppercase tracking-widest hover:brightness-110 transition-all duration-300 shadow-[0_0_20px_rgba(234,179,8,0.4)] hover:shadow-[0_0_30px_rgba(234,179,8,0.7)] hover:-translate-y-1 whitespace-nowrap"
+                data-zh="立即訂位" data-en="Book Now">
+                立即訂位
+            </a>
+            <div class="w-24 h-1 bg-yellow-500 mx-auto mt-16 shadow-[0_0_10px_rgba(234,179,8,0.8)]"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="footer" class="w-full py-16 border-t border-red-900/20 relative">
+        <div class="absolute inset-0 bg-stone-100/95 backdrop-blur-md -z-10"></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12 px-6 md:px-12 max-w-7xl mx-auto relative z-10">
+            <div>
+                <div class="text-4xl font-black text-red-900 mb-6" data-zh="螺旋風小廚" data-en="Spiral Wind Kitchen">螺旋風小廚
+                </div>
+                <p class="text-stone-600 font-semibold text-xl"
+                    data-zh="© 2024 螺旋風小廚 Spiral Wind Kitchen. All rights reserved."
+                    data-en="© 2024 Spiral Wind Kitchen. All rights reserved.">© 2024 螺旋風小廚 Spiral Wind Kitchen. All
+                    rights reserved.</p>
+            </div>
+            <div>
+                <h4 class="font-bold text-red-900 mb-6 text-2xl" data-zh="聯絡資訊" data-en="Contact Info">聯絡資訊</h4>
+                <ul class="space-y-4 font-semibold text-stone-700 text-xl">
+                    <li><a class="hover:text-red-700 transition-colors underline"
+                            href="https://maps.app.goo.gl/HiLNv1xCSGKs3ENj8" target="_blank" data-zh="地址：413臺中市霧峰區民權街4號"
+                            data-en="Address: No. 4, Minquan St., Wufeng Dist., Taichung City 413">地址：413臺中市霧峰區民權街4號</a>
+                    </li>
+                    <li><span class="text-stone-700" data-zh="電話：04-2339-4622"
+                            data-en="Phone: 04-2339-4622">電話：04-2339-4622</span></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-red-900 mb-6 text-2xl" data-zh="法律資訊" data-en="Legal">法律資訊</h4>
+                <ul class="space-y-4 font-semibold text-stone-700 text-xl">
+                    <li><a class="hover:text-red-700 transition-colors" href="#" data-zh="隱私權政策"
+                            data-en="Privacy Policy">隱私權政策</a></li>
+                    <li><a class="hover:text-red-700 transition-colors" href="#" data-zh="服務條款"
+                            data-en="Terms of Service">服務條款</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 顧客評論鐵軌式迴轉 (每3秒自動放大檢視)
+            const reviewCards = document.querySelectorAll('.review-card');
+            if (reviewCards.length > 0) {
+                let currentReview = 0;
+
+                const highlightReview = () => {
+                    reviewCards.forEach((card, index) => {
+                        if (index === currentReview) {
+                            card.classList.add('scale-110', '-translate-y-4', 'border-yellow-500', 'shadow-[0_20px_40px_rgba(234,179,8,0.3)]', 'z-10', 'bg-white');
+                            card.classList.remove('border-red-900/20', 'shadow-xl', 'bg-surface/90');
+                        } else {
+                            card.classList.remove('scale-110', '-translate-y-4', 'border-yellow-500', 'shadow-[0_20px_40px_rgba(234,179,8,0.3)]', 'z-10', 'bg-white');
+                            card.classList.add('border-red-900/20', 'shadow-xl', 'bg-surface/90');
+                        }
+                    });
+                    currentReview = (currentReview + 1) % reviewCards.length;
+                };
+
+                highlightReview(); // 初始執行
+                setInterval(highlightReview, 3000); // 每 3 秒切換
+            }
+
+            // 中英文切換
+            const langToggle = document.getElementById('lang-toggle');
+            let currentLang = 'zh';
+
+            langToggle.addEventListener('click', () => {
+                currentLang = currentLang === 'zh' ? 'en' : 'zh';
+                langToggle.textContent = currentLang === 'zh' ? 'EN' : '中文';
+
+                document.querySelectorAll('[data-zh]').forEach(el => {
+                    const newText = el.getAttribute(`data-${currentLang}`);
+                    if (newText) {
+                        el.textContent = newText;
+                    }
+                });
+            });
+
+            // 滑鼠點擊特效 (紅色漸變)
+            document.addEventListener('mousedown', function (e) {
+                const ripple = document.createElement('div');
+                ripple.className = 'ripple-effect';
+                ripple.style.left = e.clientX + 'px';
+                ripple.style.top = e.clientY + 'px';
+                document.body.appendChild(ripple);
+                setTimeout(() => { ripple.remove(); }, 800);
+            });
+
+            // 左右兩側掉落動態特效 (鞭炮、燈籠等)
+            const symbols = ['🧨', '🏮', '✨', '🧧', '🎊'];
+            function createFallingItem() {
+                const el = document.createElement('div');
+                el.className = 'falling-item';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+                const isLeft = Math.random() > 0.5;
+                if (isLeft) {
+                    el.style.left = (Math.random() * 8 + 2) + 'vw';
+                } else {
+                    el.style.right = (Math.random() * 8 + 2) + 'vw';
+                }
+
+                el.style.animationDuration = (Math.random() * 8 + 8) + 's';
+                document.body.appendChild(el);
+
+                setTimeout(() => {
+                    el.remove();
+                }, 16000);
+            }
+            // 每 1.5 秒產生一個掉落物
+            setInterval(createFallingItem, 1500);
+            // 初始產生幾個
+            for (let i = 0; i < 6; i++) setTimeout(createFallingItem, i * 800);
+        });
+    </script>
+</body>
+
+</html>
